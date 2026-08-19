@@ -185,7 +185,7 @@
     <h1 class="main-title">مِشْحوف | MISHOOF</h1>
     <p class="sub-title">نكهة البصرة .. على أصواتها</p>
     <div class="error-card">
-      ⏳ انتهت الجلسة (45 دقيقة).<br>يرجى إعادة مسح رمز الـ QR الموجود على الطاولة لتفعيل القائمة مجدداً.
+      ⏳ انتهت الجلسة الحالية.<br>يرجى إعادة مسح رمز الـ QR الموجود على الطاولة لتنفيذ طلب جديد.
     </div>
   </div>
 
@@ -257,7 +257,7 @@
   <script>
     const token = '1287682396:AAHqJJgNY0zAb2BR_ri9zd593ysNMN430lc';
     const chatId = '447831012';
-    const SESSION_DURATION = 45 * 60 * 1000; // 45 دقيقة بالمللي ثانية
+    const SESSION_DURATION = 45 * 60 * 1000;
 
     const menuData = [
       { cat:'mains', items:[
@@ -286,22 +286,18 @@
     let activeOrderId = sessionStorage.getItem('mishoof_active_order_id') || null;
     let pollingTimer = null;
 
-    // إدارة الجلسة وإخفاء رقم الطاولة من الرابط
     function initSessionManager() {
       const urlParams = new URLSearchParams(window.location.search);
       const tableParam = parseInt(urlParams.get('table'), 10);
 
-      // 1. عند مسح QR جديد برقم طاولة صحيح
       if (tableParam && tableParam >= 1 && tableParam <= 20) {
         localStorage.setItem('mishoof_table', tableParam);
         localStorage.setItem('mishoof_session_start', Date.now().toString());
 
-        // إخفاء رقم الطاولة من الرابط فوراً (Clean URL)
         const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
         window.history.replaceState({ path: cleanUrl }, '', cleanUrl);
       }
 
-      // 2. التحقق من وجود جلسة مسجلة مسبقاً
       const savedTable = localStorage.getItem('mishoof_table');
       const sessionStart = parseInt(localStorage.getItem('mishoof_session_start') || '0', 10);
       const currentTime = Date.now();
@@ -311,27 +307,30 @@
         return;
       }
 
-      // 3. التحقق من انقضاء الـ 45 دقيقة
       if (currentTime - sessionStart > SESSION_DURATION) {
-        localStorage.removeItem('mishoof_table');
-        localStorage.removeItem('mishoof_session_start');
-        document.getElementById('expired-screen').classList.remove('hidden');
+        terminateSession();
         return;
       }
 
-      // الجلسة سارية - تفعيل القائمة
       selectedTable = savedTable;
       document.getElementById('menu-screen').classList.remove('hidden');
       document.getElementById('table-display').textContent = 'طاولة ' + selectedTable;
       checkActiveOrder();
 
-      // فحص انقضاء الوقت تلقائياً كل دقيقة
       setInterval(() => {
         const start = parseInt(localStorage.getItem('mishoof_session_start') || '0', 10);
         if (Date.now() - start > SESSION_DURATION) {
-          location.reload();
+          terminateSession();
         }
       }, 60000);
+    }
+
+    function terminateSession() {
+      localStorage.removeItem('mishoof_table');
+      localStorage.removeItem('mishoof_session_start');
+      clearActiveOrder();
+      document.getElementById('menu-screen').classList.add('hidden');
+      document.getElementById('expired-screen').classList.remove('hidden');
     }
 
     function normalizeText(text) {
@@ -538,12 +537,13 @@
       } else if(code.startsWith('acc_30')){
         statusText.textContent = '🔥 تم قبول طلبك! الوقت المقدر: 30 دقيقة';
       } else if(code.startsWith('ready')){
-        statusText.textContent = '✅ طلبك مكتمل وجاهز للتقديم!';
+        statusText.textContent = '✅ اكتمل طلبك! جاري إنهاء الجلسة...';
         sendCompletionReport(activeOrderId, selectedTable);
-        setTimeout(clearActiveOrder, 3000);
+        // إنهاء الجلسة وإبراز شاشة إعادة مسح الباركود
+        setTimeout(terminateSession, 3000);
       } else if(code.startsWith('cancel')){
         statusText.textContent = '❌ نعتذر، تم إلغاء الطلب من الكاشير';
-        setTimeout(clearActiveOrder, 3000);
+        setTimeout(terminateSession, 3000);
       }
     }
 
@@ -570,9 +570,3 @@
   </script>
 </body>
 </html>
-```<ElicitationsGroup message="للتأكد من ملائمة هذا الحل لمتطلبات عملك:">
-
-  <Elicitation label="إضافة زر لتحديث الجلسة يدوياً من الكاشير" query="كيف يمكنني إضافة طريقة للكاشير لإنهاء جلسة الطاولة يدوياً فور مغادرة الزبون؟"/>
-
-  <Elicitation label="ربط البيانات بسيرفر خارجي" query="كيف أحول حفظ البيانات من المتصفح (localStorage) إلى سيرفر Firebase أو Node.js لزيادة الأمان؟"/>
-</ElicitationsGroup>
