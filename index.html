@@ -77,12 +77,7 @@
       background: rgba(212,168,83,0.1);
     }
     .brand-title { color: #d4a853; font-size: 14px; font-weight: bold; }
-    .brand-table { color: #f5d998; font-size: 11px; display: flex; align-items: center; gap: 6px; }
-
-    .change-table-btn {
-      background: none; border: none; color: #d4a853; 
-      text-decoration: underline; font-size: 10px; cursor: pointer;
-    }
+    .brand-table { color: #f5d998; font-size: 11px; }
 
     .tray-btn {
       position: relative; background: none; border: none; cursor: pointer; padding: 4px;
@@ -185,7 +180,7 @@
 </head>
 <body>
 
-  <!-- Screen 1: Table Selection -->
+  <!-- Table Selection Screen -->
   <div id="table-screen">
     <img src="https://i.imgur.com/YihGUo1.jpeg" alt="MISHOOF Logo" class="logo-img-main">
     <h1 class="main-title">مِشْحوف | MISHOOF</h1>
@@ -194,7 +189,7 @@
     <div class="table-grid" id="table-grid"></div>
   </div>
 
-  <!-- Screen 2: Menu -->
+  <!-- Menu Screen -->
   <div id="menu-screen" class="hidden">
     <header>
       <div class="header-content">
@@ -286,11 +281,13 @@
     let selectedTable = null;
     let cart = {};
     let orderCounter = parseInt(localStorage.getItem('mishoof_order_counter') || '0');
-    let activeMessageId = localStorage.getItem('mishoof_active_msg_id') || null;
-    let activeOrderId = localStorage.getItem('mishoof_active_order_id') || null;
+    
+    // الاعتماد على sessionStorage لضمان المسح عند إغلاق التبويب
+    let activeMessageId = sessionStorage.getItem('mishoof_active_msg_id') || null;
+    let activeOrderId = sessionStorage.getItem('mishoof_active_order_id') || null;
     let pollingTimer = null;
 
-    // Table grid creation
+    // Table grid
     const tableGrid = document.getElementById('table-grid');
     for(let i = 1; i <= 20; i++){
       const btn = document.createElement('button');
@@ -300,23 +297,11 @@
       tableGrid.appendChild(btn);
     }
 
-    // Auto-detect Table Number from URL Query Param (?table=X)
-    window.addEventListener('DOMContentLoaded', () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const tableParam = urlParams.get('table');
-      if (tableParam) {
-        selectTable(parseInt(tableParam));
-      }
-    });
-
     function selectTable(n){
       selectedTable = n;
       document.getElementById('table-screen').classList.add('hidden');
       document.getElementById('menu-screen').classList.remove('hidden');
-      document.getElementById('table-display').innerHTML = `
-        طاولة ${n} 
-        <button onclick="resetTable()" class="change-table-btn">(تغيير)</button>
-      `;
+      document.getElementById('table-display').textContent = 'طاولة ' + n;
       if(window.lucide) lucide.createIcons();
       checkActiveOrder();
     }
@@ -468,8 +453,9 @@
           showToast('✅ تم إرسال الطلب بنجاح!','success');
           activeMessageId = data.result.message_id;
           activeOrderId = orderCounter;
-          localStorage.setItem('mishoof_active_msg_id', activeMessageId);
-          localStorage.setItem('mishoof_active_order_id', activeOrderId);
+          
+          sessionStorage.setItem('mishoof_active_msg_id', activeMessageId);
+          sessionStorage.setItem('mishoof_active_order_id', activeOrderId);
           
           cart = {}; updateBadge(); closeCart(); renderMenu(getActiveFilter(), ''); 
           document.getElementById('order-notes').value = ''; 
@@ -509,6 +495,22 @@
       } catch(e) { console.log('Polling status error'); }
     }
 
+    // إرسال إشعار التحديث للكاشير عند إكمال الطلب
+    async function sendCompletionReport(orderId, tableNum) {
+      const msg = `✅ *تحديث حالة الطلب*\nحالة طلب الطاولة ${tableNum} وكود الطلب #${orderId} مكتمل.`;
+      try {
+        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            chat_id: chatId, 
+            text: msg, 
+            parse_mode: 'Markdown'
+          })
+        });
+      } catch(e) { console.error("Error sending report", e); }
+    }
+
     function updateStatusUI(code){
       const statusText = document.getElementById('status-text');
       if(code.startsWith('acc_15')){
@@ -516,26 +518,27 @@
       } else if(code.startsWith('acc_30')){
         statusText.textContent = '🔥 تم قبول طلبك! الوقت المقدر: 30 دقيقة';
       } else if(code.startsWith('ready')){
-        statusText.textContent = '✅ طلبك جاهز للتقديم الآن!';
-        setTimeout(clearActiveOrder, 15000);
+        statusText.textContent = '✅ طلبك مكتمل وجاهز للتقديم!';
+        
+        // إرسال رسالة التحديث للكاشير تلقائياً وتصفير واجهة الزبون
+        sendCompletionReport(activeOrderId, selectedTable);
+        setTimeout(clearActiveOrder, 3000);
+        
       } else if(code.startsWith('cancel')){
         statusText.textContent = '❌ نعتذر، تم إلغاء الطلب من الكاشير';
-        setTimeout(clearActiveOrder, 10000);
+        setTimeout(clearActiveOrder, 3000);
       }
     }
 
     function clearActiveOrder(){
-      localStorage.removeItem('mishoof_active_msg_id');
-      localStorage.removeItem('mishoof_active_order_id');
+      sessionStorage.removeItem('mishoof_active_msg_id');
+      sessionStorage.removeItem('mishoof_active_order_id');
       activeMessageId = null;
       activeOrderId = null;
       if(pollingTimer) clearInterval(pollingTimer);
-      document.getElementById('order-status-banner').classList.add('hidden');
       
-      const urlParams = new URLSearchParams(window.location.search);
-      if(!urlParams.get('table')){
-        resetTable();
-      }
+      document.getElementById('order-status-banner').classList.add('hidden');
+      resetTable(); // إرجاع الزبون لشاشة اختيار الطاولات وتصفير كل الجلسة
     }
 
     function showToast(msg, type){
