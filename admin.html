@@ -38,7 +38,7 @@
     }
     .btn-on { background: #10b981; color: #fff; }
     .btn-off { background: #ef4444; color: #fff; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -48,7 +48,7 @@
 
     <!-- تسجيل الدخول -->
     <div id="login-box" class="card">
-      <h3 style="margin-bottom: 10px; font-size: 15px;">رمز الدخول للإدارة</h3>
+      <h3 style="margin-bottom: 10px; font-size: 15px; color: #d4a853;">رمز الدخول للإدارة</h3>
       <input type="password" id="pass-input" placeholder="أدخل كلمة المرور...">
       <button onclick="login()">دخول</button>
     </div>
@@ -81,25 +81,39 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplYXhsdXR1YWlwZ3p6dnZrdGxkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcxMzc2NTksImV4cCI6MjEwMjcxMzY1OX0.xB9mtEy3sm0VTtkMetokf6Np4bhNZl27xemm9KdcZuI';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplYXhsdXR1YWlwZ3p6dnZrdGxkIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NzEzNzY1OSwiZXhwIjoyMTAyNzEzNjU5fQ.PXdt1a47mL6gsT9oSvP0l2R1oXW0VRYKFsKA6PjEUPU';
-    const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    // تم وضع المفاتيح الخاصة بك وإصلاح تضارب الأسماء بـ sb
+    const SUPABASE_URL = 'https://zmO4wOYpRnbEHadz9NCZNA.supabase.co'; 
+    const SUPABASE_KEY = 'sb_publishable_lhPZC8T_X752Vs5yeRYlxg_YTyOt1df';
+
+    // إنشاء كائن الاتصال باسم sb لتفادي تعارض الأسماء
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     function login() {
       const p = document.getElementById('pass-input').value;
-      if (p === '1234') { // رمز الدخول المؤقت
+      if (p === '1234') { // الرمز الافتراضي
         document.getElementById('login-box').classList.add('hidden');
         document.getElementById('admin-panel').classList.remove('hidden');
         loadItems();
-      } else { alert('رمز المرور خاطئ'); }
+      } else { 
+        alert('رمز المرور خاطئ'); 
+      }
     }
 
     async function loadItems() {
       const list = document.getElementById('items-list');
       list.innerHTML = 'جاري تحميل الأطباق...';
-      const { data, error } = await supabase.from('items').select('*').order('created_at', { ascending: false });
       
-      if (error) { alert('خطأ في الاتصال بقاعدة البيانات'); return; }
+      const { data, error } = await sb.from('items').select('*').order('created_at', { ascending: false });
+      
+      if (error) { 
+        alert('خطأ في الاتصال بقاعدة البيانات: ' + error.message); 
+        return; 
+      }
+
+      if (data.length === 0) {
+        list.innerHTML = '<div style="text-align:center; color:#9ca3af;">لا توجد أطباق مضافة حالياً.</div>';
+        return;
+      }
 
       list.innerHTML = data.map(item => `
         <div class="item-row">
@@ -115,7 +129,7 @@
     }
 
     async function toggleStatus(id, currentStatus) {
-      await supabase.from('items').update({ available: !currentStatus }).eq('id', id);
+      await sb.from('items').update({ available: !currentStatus }).eq('id', id);
       loadItems();
     }
 
@@ -128,16 +142,27 @@
       const image_url = document.getElementById('add-img').value.trim();
       const desc_text = document.getElementById('add-desc').value.trim();
 
-      if (!id || !name || !price) { alert('يرجى ملء الكود والاسم والسعر'); return; }
+      if (!id || !name || !price) { 
+        alert('يرجى ملء الكود والاسم والسعر'); 
+        return; 
+      }
 
-      const { error } = await supabase.from('items').insert([{ id, name, en, price, cat, image_url, desc_text, available: true }]);
-      if (error) alert('حدث خطأ أثناء الإضافة: ' + error.message);
-      else {
-        alert('تمت إضافة الطبق بنجاح');
+      const { error } = await sb.from('items').insert([{ id, name, en, price, cat, image_url, desc_text, available: true }]);
+      
+      if (error) {
+        alert('حدث خطأ أثناء الإضافة: ' + error.message);
+      } else {
+        alert('تمت إضافة الطبق بنجاح!');
+        // تفريغ المدخلات بعد الإضافة
+        document.getElementById('add-id').value = '';
+        document.getElementById('add-name').value = '';
+        document.getElementById('add-en').value = '';
+        document.getElementById('add-price').value = '';
+        document.getElementById('add-img').value = '';
+        document.getElementById('add-desc').value = '';
         loadItems();
       }
     }
   </script>
 </body>
 </html>
-
