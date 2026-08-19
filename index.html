@@ -6,6 +6,7 @@
   <title>مِشْحوف | MISHOOF</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { 
@@ -131,6 +132,7 @@
       width: 50px; height: 50px; border-radius: 10px;
       background: rgba(212,168,83,0.1); display: flex;
       align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
+      object-fit: cover;
     }
     .item-info { flex: 1; min-width: 0; }
     .item-name { font-weight: 600; font-size: 14px; color: #fff; }
@@ -224,6 +226,7 @@
         <button class="filter-pill" data-cat="mains">رئيسية</button>
         <button class="filter-pill" data-cat="grills">مشويات</button>
         <button class="filter-pill" data-cat="appetizers">مقبلات</button>
+        <button class="filter-pill" data-cat="drinks">مشروبات</button>
       </div>
 
       <div id="menu-container"></div>
@@ -255,36 +258,51 @@
   <div id="toast" class="hidden toast"></div>
 
   <script>
+    const SUPABASE_URL = 'https://Jeaxlutuaipgzzvvktld.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_lhPZC8T_X752Vs5yeRYlxg_YTyOt1df';
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
     const token = '1287682396:AAHqJJgNY0zAb2BR_ri9zd593ysNMN430lc';
     const chatId = '447831012';
     const SESSION_DURATION = 45 * 60 * 1000;
 
-    const menuData = [
-      { cat:'mains', items:[
-        { id:'m1', name:'مسكوف', en:'Masgouf', desc:'سمك مشوي على الفحم بالطريقة العراقية', price:25000 },
-        { id:'m2', name:'تشريب لحم', en:'Tashreeb', desc:'مرق لحم غني مع خبز عراقي', price:18000 },
-        { id:'m3', name:'دولمة', en:'Dolma', desc:'ورق عنب وخضار محشية بالأرز واللحم', price:15000 },
-        { id:'m4', name:'قوزي', en:'Quzi', desc:'لحم ضأن مع أرز وبهارات عراقية', price:22000 },
-        { id:'m5', name:'كبة موصلية', en:'Kubba', desc:'كبة مقلية محشية لحم وبصل', price:12000 },
-        { id:'m6', name:'برياني عراقي', en:'Biryani', desc:'أرز بالزعفران مع دجاج متبّل', price:16000 },
-        { id:'m7', name:'مرق بامية', en:'Bamia', desc:'بامية طازجة مع لحم بالمرق', price:14000 },
-        { id:'m8', name:'تبسي باذنجان', en:'Tepsi', desc:'باذنجان مع لحم وطماطم بالفرن', price:13000 },
-      ]},
-      { cat:'appetizers', items:[
-        { id:'a1', name:'فلافل مشحوف', en:'Falafel', desc:'فلافل مقرمشة مع طحينة', price:8000 },
-      ]},
-      { cat:'grills', items:[
-        { id:'g1', name:'صحن مشاوي عراقي', en:'Mixed Grill', desc:'تشكيلة كباب وتكة ومشاوي فاخرة', price:28000 },
-      ]},
-    ];
+    let menuData = [];
 
-    const sectionNames = { mains:'أطباق رئيسية', grills:'مشويات', appetizers:'مقبلات' };
+    const sectionNames = { mains:'أطباق رئيسية', grills:'مشويات', appetizers:'مقبلات', drinks:'مشروبات' };
     let selectedTable = null;
     let cart = {};
     let orderCounter = parseInt(localStorage.getItem('mishoof_order_counter') || '0');
     let activeMessageId = sessionStorage.getItem('mishoof_active_msg_id') || null;
     let activeOrderId = sessionStorage.getItem('mishoof_active_order_id') || null;
     let pollingTimer = null;
+
+    async function loadMenuFromSupabase() {
+      if (!sb) return;
+      const { data, error } = await sb.from('items').select('*').order('created_at', { ascending: false });
+      
+      if (error) {
+        console.error('Error loading items:', error);
+        return;
+      }
+
+      // تحويل البيانات القادمة من Supabase إلى التنسيق المتوافق مع الكود الأصلي
+      const availableItems = data.filter(i => i.available !== false);
+      
+      const categories = ['mains', 'grills', 'appetizers', 'drinks'];
+      menuData = categories.map(cat => ({
+        cat: cat,
+        items: availableItems.filter(i => (i.cat || 'mains') === cat).map(i => ({
+          id: i.id,
+          name: i.name,
+          en: i.en || '',
+          desc: i.desc_text || '',
+          price: Number(i.price),
+          image_url: i.image_url || ''
+        }))
+      })).filter(section => section.items.length > 0);
+
+      renderMenu(getActiveFilter(), document.getElementById('search-input').value);
+    }
 
     function initSessionManager() {
       const urlParams = new URLSearchParams(window.location.search);
@@ -334,6 +352,7 @@
     }
 
     function normalizeText(text) {
+      if(!text) return '';
       return text.replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
     }
 
@@ -343,9 +362,14 @@
       const normSearch = normalizeText(search.trim());
       const sections = filter === 'all' ? menuData : menuData.filter(s => s.cat === filter);
       
+      if (sections.length === 0) {
+        container.innerHTML = '<div style="text-align:center; color:#aaa; padding:30px 0;">لا توجد أطباق متوفرة حالياً</div>';
+        return;
+      }
+
       sections.forEach(section => {
         const items = section.items.filter(i => 
-          !normSearch || normalizeText(i.name).includes(normSearch) || i.en.toLowerCase().includes(normSearch)
+          !normSearch || normalizeText(i.name).includes(normSearch) || normalizeText(i.en).includes(normSearch)
         );
         if(!items.length) return;
         
@@ -353,12 +377,13 @@
         sec.innerHTML = `<div class="category-title">${sectionNames[section.cat] || section.cat}</div>
           ${items.map(i => {
             const qty = cart[i.id]?.qty || 0;
+            const imgHTML = i.image_url ? `<img src="${i.image_url}" class="item-img" alt="${i.name}">` : `<div class="item-img">🍽️</div>`;
             return `<div class="glass-card">
-              <div class="item-img">🍽️</div>
+              ${imgHTML}
               <div class="item-info">
                 <div class="item-name">${i.name}</div>
-                <div class="item-en">${i.en}</div>
-                <div class="item-desc">${i.desc}</div>
+                ${i.en ? `<div class="item-en">${i.en}</div>` : ''}
+                ${i.desc ? `<div class="item-desc">${i.desc}</div>` : ''}
                 <div class="item-price">${i.price.toLocaleString()} د.ع</div>
               </div>
               <div>
@@ -565,7 +590,7 @@
     }
 
     initSessionManager();
-    renderMenu();
+    loadMenuFromSupabase();
     if(window.lucide) lucide.createIcons();
   </script>
 </body>
