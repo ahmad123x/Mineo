@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم | مِشْحوف</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Noto Kufi Arabic', sans-serif; background: #0b0f19; color: #f3f4f6; padding: 16px; }
+    .container { max-width: 600px; margin: 0 auto; }
+    h1 { color: #d4a853; text-align: center; font-size: 20px; margin-bottom: 20px; }
+    
+    .card { background: #111827; border: 1px solid rgba(212, 168, 83, 0.2); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+    input, select, textarea {
+      width: 100%; background: #1f2937; border: 1px solid #374151; border-radius: 8px;
+      padding: 10px; color: #fff; margin-bottom: 10px; font-family: inherit; font-size: 13px; outline: none;
+    }
+    input:focus, select:focus { border-color: #d4a853; }
+    
+    button {
+      width: 100%; padding: 10px; border-radius: 8px; background: #d4a853; color: #0b0f19;
+      font-weight: bold; border: none; cursor: pointer; font-size: 14px; transition: 0.2s;
+    }
+    button:hover { background: #c29543; }
+    
+    .item-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1f2937; padding: 12px; border-radius: 8px; margin-bottom: 8px;
+    }
+    .item-info { font-size: 13px; }
+    .item-info .price { color: #d4a853; font-weight: bold; margin-top: 2px; }
+    
+    .status-btn {
+      padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold;
+      border: none; cursor: pointer; width: auto;
+    }
+    .btn-on { background: #10b981; color: #fff; }
+    .btn-off { background: #ef4444; color: #fff; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🛡️ إدارة المنيو | مِشْحوف</h1>
+
+    <!-- تسجيل الدخول -->
+    <div id="login-box" class="card">
+      <h3 style="margin-bottom: 10px; font-size: 15px;">رمز الدخول للإدارة</h3>
+      <input type="password" id="pass-input" placeholder="أدخل كلمة المرور...">
+      <button onclick="login()">دخول</button>
+    </div>
+
+    <!-- لوحة التحكم -->
+    <div id="admin-panel" class="hidden">
+      
+      <!-- نموذج إضافة طبق -->
+      <div class="card">
+        <h3 style="color: #d4a853; margin-bottom: 10px; font-size: 14px;">➕ إضافة طبق جديد</h3>
+        <input type="text" id="add-id" placeholder="كود الطبق (مثال: m1)">
+        <input type="text" id="add-name" placeholder="اسم الطبق (عربي)">
+        <input type="text" id="add-en" placeholder="اسم الطبق (إنكليزي)">
+        <input type="number" id="add-price" placeholder="السعر (د.ع)">
+        <select id="add-cat">
+          <option value="mains">أطباق رئيسية</option>
+          <option value="grills">مشويات</option>
+          <option value="appetizers">مقبلات</option>
+          <option value="drinks">مشروبات</option>
+        </select>
+        <input type="text" id="add-img" placeholder="رابط الصورة (اختياري)">
+        <textarea id="add-desc" rows="2" placeholder="وصف الطبق..."></textarea>
+        <button onclick="addItem()">حفظ وتحديث المنيو</button>
+      </div>
+
+      <!-- قائمة الأطباق -->
+      <h3 style="color: #d4a853; margin-bottom: 10px; font-size: 15px;">📋 قائمة الأطباق الحالية</h3>
+      <div id="items-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplYXhsdXR1YWlwZ3p6dnZrdGxkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcxMzc2NTksImV4cCI6MjEwMjcxMzY1OX0.xB9mtEy3sm0VTtkMetokf6Np4bhNZl27xemm9KdcZuI';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplYXhsdXR1YWlwZ3p6dnZrdGxkIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NzEzNzY1OSwiZXhwIjoyMTAyNzEzNjU5fQ.PXdt1a47mL6gsT9oSvP0l2R1oXW0VRYKFsKA6PjEUPU';
+    const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function login() {
+      const p = document.getElementById('pass-input').value;
+      if (p === '1234') { // رمز الدخول المؤقت
+        document.getElementById('login-box').classList.add('hidden');
+        document.getElementById('admin-panel').classList.remove('hidden');
+        loadItems();
+      } else { alert('رمز المرور خاطئ'); }
+    }
+
+    async function loadItems() {
+      const list = document.getElementById('items-list');
+      list.innerHTML = 'جاري تحميل الأطباق...';
+      const { data, error } = await supabase.from('items').select('*').order('created_at', { ascending: false });
+      
+      if (error) { alert('خطأ في الاتصال بقاعدة البيانات'); return; }
+
+      list.innerHTML = data.map(item => `
+        <div class="item-row">
+          <div class="item-info">
+            <div><strong>${item.name}</strong> (${item.en || ''})</div>
+            <div class="price">${Number(item.price).toLocaleString()} د.ع</div>
+          </div>
+          <button onclick="toggleStatus('${item.id}', ${item.available})" class="status-btn ${item.available ? 'btn-on' : 'btn-off'}">
+            ${item.available ? 'متوفر' : 'نفد'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function toggleStatus(id, currentStatus) {
+      await supabase.from('items').update({ available: !currentStatus }).eq('id', id);
+      loadItems();
+    }
+
+    async function addItem() {
+      const id = document.getElementById('add-id').value.trim();
+      const name = document.getElementById('add-name').value.trim();
+      const en = document.getElementById('add-en').value.trim();
+      const price = parseFloat(document.getElementById('add-price').value);
+      const cat = document.getElementById('add-cat').value;
+      const image_url = document.getElementById('add-img').value.trim();
+      const desc_text = document.getElementById('add-desc').value.trim();
+
+      if (!id || !name || !price) { alert('يرجى ملء الكود والاسم والسعر'); return; }
+
+      const { error } = await supabase.from('items').insert([{ id, name, en, price, cat, image_url, desc_text, available: true }]);
+      if (error) alert('حدث خطأ أثناء الإضافة: ' + error.message);
+      else {
+        alert('تمت إضافة الطبق بنجاح');
+        loadItems();
+      }
+    }
+  </script>
+</body>
+</html>
+
