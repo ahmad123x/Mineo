@@ -2,176 +2,328 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>مِشْحوف | MISHOOF</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- الخطوط والأيقونات -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-dark: #0a0c16;
+      --bg-card: rgba(22, 27, 46, 0.65);
+      --bg-card-hover: rgba(30, 37, 62, 0.85);
+      --border-gold: rgba(212, 168, 83, 0.25);
+      --border-gold-strong: rgba(212, 168, 83, 0.6);
+      --accent-gold: #d4a853;
+      --accent-gold-light: #f5d998;
+      --accent-gold-glow: rgba(212, 168, 83, 0.15);
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    
     body { 
       font-family: 'Noto Kufi Arabic', sans-serif; 
-      background: linear-gradient(rgb(15, 15, 35), rgb(26, 26, 46), rgb(22, 33, 62));
-      color: #fff;
+      background: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(212, 168, 83, 0.08) 0%, transparent 60%),
+        radial-gradient(circle at 100% 100%, rgba(26, 33, 62, 0.4) 0%, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
       min-height: 100vh;
       width: 100%;
+      overflow-x: hidden;
+      line-height: 1.5;
     }
+
     .hidden { display: none !important; }
     
-    /* Screen Styles */
+    /* Screen Views */
     .full-screen-message {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px 16px;
+      padding: 24px 20px;
       min-height: 100vh;
       text-align: center;
+      background: radial-gradient(circle at center, rgba(30, 30, 60, 0.5) 0%, var(--bg-dark) 100%);
     }
+    
     .logo-img-main {
-      width: 90px; height: 90px; border-radius: 50%;
+      width: 100px; height: 100px; border-radius: 50%;
       object-fit: cover;
-      border: 2px solid rgba(212,168,83,0.5);
-      margin-bottom: 12px;
-      background: rgba(212,168,83,0.1);
-    }
-    .main-title { color: #d4a853; font-size: 26px; font-weight: 800; margin-bottom: 4px; }
-    .sub-title { color: rgba(245, 217, 152, 0.7); font-size: 13px; margin-bottom: 24px; }
-    .error-card {
-      background: rgba(239, 68, 68, 0.1);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      border-radius: 16px;
-      padding: 20px;
-      max-width: 320px;
-      color: #f87171;
-      font-size: 14px;
-      line-height: 1.6;
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 0 30px rgba(212, 168, 83, 0.25);
+      margin-bottom: 16px;
+      background: var(--accent-gold-glow);
     }
 
-    /* Header & Tracking Bar */
+    .main-title { color: var(--accent-gold); font-size: 28px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.5px; }
+    .sub-title { color: var(--accent-gold-light); font-size: 13px; margin-bottom: 28px; opacity: 0.8; }
+    
+    .error-card {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      max-width: 340px;
+      color: #fca5a5;
+      font-size: 14px;
+      line-height: 1.7;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Header */
     header {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(30,30,60,0.8); backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(212,168,83,0.2);
-      padding: 10px 14px;
+      background: rgba(10, 12, 22, 0.82); 
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-gold);
+      padding: 12px 16px;
     }
+
     .header-content {
-      max-width: 500px; margin: 0 auto;
+      max-width: 600px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between;
     }
-    .brand-box { display: flex; align-items: center; gap: 10px; }
+
+    .brand-box { display: flex; align-items: center; gap: 12px; }
+    
     .logo-img-header {
-      width: 38px; height: 38px; border-radius: 50%;
+      width: 42px; height: 42px; border-radius: 50%;
       object-fit: cover;
-      border: 1px solid rgba(212,168,83,0.4);
-      background: rgba(212,168,83,0.1);
+      border: 1.5px solid var(--accent-gold);
+      background: var(--accent-gold-glow);
     }
-    .brand-title { color: #d4a853; font-size: 14px; font-weight: bold; }
-    .brand-table { color: #f5d998; font-size: 11px; }
+
+    .brand-title { color: var(--accent-gold); font-size: 15px; font-weight: 800; }
+    .brand-table { color: var(--accent-gold-light); font-size: 11px; font-weight: 500; opacity: 0.9; }
 
     .tray-btn {
-      position: relative; background: none; border: none; cursor: pointer; padding: 4px;
+      position: relative; background: var(--bg-card); 
+      border: 1px solid var(--border-gold); 
+      cursor: pointer; padding: 8px 12px; border-radius: var(--radius-lg);
+      display: flex; align-items: center; gap: 8px; transition: all 0.2s ease;
     }
+    .tray-btn:active { transform: scale(0.95); }
+
     .tray-badge {
-      position: absolute; top: -2px; left: -2px;
-      background: #ef4444; color: #fff; font-size: 10px; font-weight: bold;
-      width: 18px; height: 18px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
+      background: var(--danger); color: #fff; font-size: 10px; font-weight: 800;
+      padding: 2px 6px; border-radius: 10px; min-width: 18px; text-align: center;
     }
 
     /* Live Order Status Bar */
     .status-banner {
-      max-width: 500px; margin: 10px auto 0 auto;
-      background: rgba(212, 168, 83, 0.15);
-      border: 1px solid rgba(212, 168, 83, 0.4);
-      border-radius: 12px; padding: 12px; text-align: center;
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      animation: pulse 2s infinite ease-in-out;
+      max-width: 600px; margin: 12px auto 0 auto;
+      background: linear-gradient(135deg, rgba(212, 168, 83, 0.18) 0%, rgba(30, 30, 60, 0.6) 100%);
+      border: 1px solid var(--border-gold-strong);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-lg); padding: 14px 16px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+      animation: pulseGlow 2.5s infinite ease-in-out;
     }
-    @keyframes pulse {
-      0% { border-color: rgba(212, 168, 83, 0.4); }
-      50% { border-color: rgba(212, 168, 83, 0.8); }
-      100% { border-color: rgba(212, 168, 83, 0.4); }
-    }
-    .status-title { font-size: 13px; color: #f5d998; font-weight: bold; }
-    .status-text { font-size: 15px; color: #d4a853; font-weight: 800; }
 
-    main { max-width: 500px; margin: 0 auto; padding: 12px 14px 100px 14px; }
-    
-    .search-box { position: relative; margin-top: 10px; }
-    .search-input {
-      width: 100%; background: rgba(42, 42, 74, 0.8);
-      border: 1px solid rgba(212, 168, 83, 0.2);
-      border-radius: 12px; padding: 10px 36px 10px 12px;
-      color: #fff; font-size: 14px; outline: none;
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 10px rgba(212, 168, 83, 0.1); border-color: var(--border-gold); }
+      50% { box-shadow: 0 0 20px rgba(212, 168, 83, 0.3); border-color: var(--accent-gold); }
+      100% { box-shadow: 0 0 10px rgba(212, 168, 83, 0.1); border-color: var(--border-gold); }
     }
-    .search-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #888; }
 
-    .filters-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-top: 12px; }
-    .filter-pill {
-      white-space: nowrap; padding: 6px 14px; border-radius: 20px;
-      font-size: 12px; font-weight: 600; background: #2a2a4a;
-      color: rgba(212, 168, 83, 0.7); border: 1px solid rgba(212, 168, 83, 0.2);
+    .status-title { font-size: 12px; color: var(--accent-gold-light); font-weight: 600; opacity: 0.9; }
+    .status-text { font-size: 15px; color: var(--accent-gold); font-weight: 800; }
+
+    main { max-width: 600px; margin: 0 auto; padding: 16px 16px 120px 16px; }
+
+    /* Visual Categories Grid (طراز بغداد) */
+    .category-hero-grid {
+      display: grid;
+      grid-template-cols: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .category-card {
+      position: relative;
+      height: 110px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
       cursor: pointer;
+      background: #121526;
+      transition: transform 0.25s ease, border-color 0.25s ease;
     }
-    .filter-pill.active { background: #d4a853; color: #1a1a2e; border-color: #d4a853; }
 
-    .category-title {
-      color: #d4a853; font-weight: bold; font-size: 15px;
-      margin: 16px 0 8px 0; border-bottom: 1px solid rgba(212, 168, 83, 0.15);
-      padding-bottom: 4px;
-    }
-    
-    .glass-card {
-      background: rgba(35,35,70,0.55); backdrop-filter: blur(12px);
-      border: 1px solid rgba(212,168,83,0.12); border-radius: 12px;
-      padding: 12px; display: flex; align-items: center; gap: 12px;
-      margin-bottom: 10px;
-    }
-    .item-img {
-      width: 50px; height: 50px; border-radius: 10px;
-      background: rgba(212,168,83,0.1); display: flex;
-      align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
+    .category-card:active { transform: scale(0.97); }
+
+    .category-card img {
+      width: 100%; height: 100%;
       object-fit: cover;
+      filter: brightness(0.65) contrast(1.1);
+      transition: transform 0.5s ease;
     }
-    .item-info { flex: 1; min-width: 0; }
-    .item-name { font-weight: 600; font-size: 14px; color: #fff; }
-    .item-en { color: rgba(212, 168, 83, 0.5); font-size: 11px; }
-    .item-desc { color: #aaa; font-size: 11px; margin-top: 2px; }
-    .item-price { color: #d4a853; font-weight: bold; font-size: 13px; margin-top: 4px; }
 
+    .category-card:hover img { transform: scale(1.08); }
+
+    .category-card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10, 12, 22, 0.95) 0%, rgba(10, 12, 22, 0.2) 60%, transparent 100%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 10px 12px;
+    }
+
+    .category-card-title {
+      font-size: 14px; font-weight: 800; color: #fff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    }
+
+    .category-card-count {
+      font-size: 10px; color: var(--accent-gold); font-weight: 600;
+    }
+
+    /* Search & Sticky Filters */
+    .search-box { position: relative; margin-bottom: 14px; }
+    
+    .search-input {
+      width: 100%; background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg); padding: 12px 42px 12px 16px;
+      color: #fff; font-size: 13px; outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-input:focus { border-color: var(--accent-gold); }
+    .search-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; }
+
+    .filters-bar {
+      display: flex; gap: 8px; overflow-x: auto; 
+      padding-bottom: 8px; margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .filters-bar::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      white-space: nowrap; padding: 8px 16px; border-radius: 30px;
+      font-size: 12px; font-weight: 700; background: var(--bg-card);
+      color: var(--text-muted); border: 1px solid var(--border-gold);
+      cursor: pointer; transition: all 0.2s ease; font-family: inherit;
+    }
+
+    .filter-pill.active {
+      background: var(--accent-gold); color: #0a0c16;
+      border-color: var(--accent-gold); box-shadow: 0 4px 12px rgba(212, 168, 83, 0.3);
+    }
+
+    /* Category Titles & Item Cards */
+    .category-title {
+      color: var(--accent-gold); font-weight: 800; font-size: 16px;
+      margin: 22px 0 12px 0; display: flex; align-items: center; gap: 8px;
+    }
+
+    .category-title::before {
+      content: ''; display: inline-block; width: 4px; height: 16px;
+      background: var(--accent-gold); border-radius: 2px;
+    }
+
+    .glass-card {
+      background: var(--bg-card); 
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-gold); 
+      border-radius: var(--radius-lg);
+      padding: 12px; display: flex; align-items: center; gap: 14px;
+      margin-bottom: 12px; transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .glass-card:hover { background: var(--bg-card-hover); }
+
+    .item-img {
+      width: 68px; height: 68px; border-radius: var(--radius-md);
+      background: rgba(212, 168, 83, 0.08); 
+      border: 1px solid rgba(212, 168, 83, 0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; object-fit: cover;
+    }
+
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-weight: 700; font-size: 14.5px; color: #fff; line-height: 1.3; }
+    .item-en { color: var(--text-dim); font-size: 10.5px; font-weight: 500; margin-top: 2px; }
+    .item-desc { color: var(--text-muted); font-size: 11px; margin-top: 4px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .item-price { color: var(--accent-gold); font-weight: 800; font-size: 13.5px; margin-top: 6px; }
+
+    /* Action Buttons */
     .add-btn {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: #d4a853; color: #1a1a2e; font-weight: bold;
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--accent-gold); color: #0a0c16; font-weight: 800;
       font-size: 20px; border: none; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(212, 168, 83, 0.25);
+      transition: transform 0.15s ease, background 0.15s ease;
     }
-    .qty-controls { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .qty-btn {
-      width: 30px; height: 30px; border-radius: 8px;
-      background: #d4a853; color: #1a1a2e; font-weight: bold;
-      border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-    .qty-btn.minus { background: rgba(212, 168, 83, 0.2); color: #d4a853; }
 
-    /* Drawer & Toast */
-    .overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+    .add-btn:active { transform: scale(0.9); }
+
+    .qty-controls { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    
+    .qty-btn {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--accent-gold); color: #0a0c16; font-weight: 800;
+      border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+
+    .qty-btn.minus { background: rgba(212, 168, 83, 0.2); color: var(--accent-gold); border: 1px solid var(--border-gold); }
+
+    /* Drawer & Floating Bar */
+    .floating-cart-bar {
+      position: fixed; bottom: 16px; left: 16px; right: 16px;
+      max-width: 560px; margin: 0 auto; z-index: 45;
+      background: var(--accent-gold); color: #0a0c16;
+      border-radius: var(--radius-xl); padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 800; font-size: 14px;
+      box-shadow: 0 10px 25px rgba(212, 168, 83, 0.4);
+      cursor: pointer; transition: transform 0.2s ease;
+    }
+
+    .floating-cart-bar:active { transform: scale(0.98); }
+
+    .overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(6px); }
+    
     .drawer {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 101;
-      background: #1a1a2e; border-top: 2px solid rgba(212, 168, 83, 0.3);
-      border-radius: 16px 16px 0 0; max-height: 80vh; overflow-y: auto; padding: 16px;
+      background: #121526; border-top: 1px solid var(--border-gold-strong);
+      border-radius: 24px 24px 0 0; max-height: 85vh; overflow-y: auto; padding: 20px;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
     }
-    .drawer-content { max-width: 500px; margin: 0 auto; }
+
+    .drawer-content { max-width: 560px; margin: 0 auto; }
+
     .toast {
-      position: fixed; top: 16px; left: 16px; right: 16px; z-index: 200;
-      max-width: 500px; margin: 0 auto; border-radius: 12px; padding: 12px;
-      font-size: 14px; font-weight: 600; text-align: center;
+      position: fixed; top: 20px; left: 20px; right: 20px; z-index: 200;
+      max-width: 500px; margin: 0 auto; border-radius: var(--radius-lg); padding: 14px;
+      font-size: 13.5px; font-weight: 700; text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
     }
   </style>
 </head>
 <body>
 
-  <!-- Invalid Table Screen -->
+  <!-- Screen 1: Invalid Table -->
   <div id="error-screen" class="hidden full-screen-message">
     <img src="https://i.imgur.com/YihGUo1.jpeg" alt="MISHOOF Logo" class="logo-img-main">
     <h1 class="main-title">مِشْحوف | MISHOOF</h1>
@@ -181,17 +333,17 @@
     </div>
   </div>
 
-  <!-- Session Expired Screen -->
+  <!-- Screen 2: Session Expired -->
   <div id="expired-screen" class="hidden full-screen-message">
     <img src="https://i.imgur.com/YihGUo1.jpeg" alt="MISHOOF Logo" class="logo-img-main">
     <h1 class="main-title">مِشْحوف | MISHOOF</h1>
-    <p class="sub-title">نكهة البصرة .. على أصواتها</p>
+    <p class="sub-title">نكهة البصرة .. على أصولها</p>
     <div class="error-card">
       ⏳ انتهت الجلسة الحالية.<br>يرجى إعادة مسح رمز الـ QR الموجود على الطاولة لتنفيذ طلب جديد.
     </div>
   </div>
 
-  <!-- Menu Screen -->
+  <!-- Screen 3: Main App -->
   <div id="menu-screen" class="hidden">
     <header>
       <div class="header-content">
@@ -203,7 +355,7 @@
           </div>
         </div>
         <button id="tray-btn" class="tray-btn" aria-label="السلة">
-          <i data-lucide="shopping-bag" style="width:22px;height:22px;color:#d4a853"></i>
+          <i data-lucide="shopping-bag" style="width:20px;height:20px;color:var(--accent-gold)"></i>
           <span id="tray-count" class="hidden tray-badge"></span>
         </button>
       </div>
@@ -216,40 +368,62 @@
         <div id="status-text" class="status-text">⏳ بانتظار تأكيد الكاشير...</div>
       </div>
 
+      <!-- Categories Grid (Baghdad Style Visual Banner) -->
+      <div id="categories-hero" class="category-hero-grid"></div>
+
+      <!-- Search Input -->
       <div class="search-box">
         <span class="search-icon">🔍</span>
-        <input id="search-input" type="text" placeholder="ابحث في القائمة..." class="search-input">
+        <input id="search-input" type="text" placeholder="ابحث عن طبق أو مشروب..." class="search-input">
       </div>
 
+      <!-- Filters Bar -->
       <div class="filters-bar" id="filters">
         <button class="filter-pill active" data-cat="all">الكل</button>
-        <button class="filter-pill" data-cat="mains">رئيسية</button>
+        <button class="filter-pill" data-cat="mains">أطباق رئيسية</button>
         <button class="filter-pill" data-cat="grills">مشويات</button>
         <button class="filter-pill" data-cat="appetizers">مقبلات</button>
         <button class="filter-pill" data-cat="drinks">مشروبات</button>
       </div>
 
+      <!-- Menu Items Container -->
       <div id="menu-container"></div>
     </main>
+
+    <!-- Bottom Floating Cart Trigger Bar -->
+    <div id="floating-cart" class="floating-cart-bar hidden" onclick="openCart()">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <i data-lucide="shopping-bag" style="width:20px;height:20px"></i>
+        <span>عرض السلة (<span id="float-qty">0</span>)</span>
+      </div>
+      <span id="float-total">0 د.ع</span>
+    </div>
   </div>
 
   <!-- Cart Drawer -->
   <div id="cart-overlay" class="hidden overlay" onclick="closeCart()"></div>
   <div id="cart-drawer" class="hidden drawer">
     <div class="drawer-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h2 style="color:#d4a853; font-size:18px;">سلة الطلبات</h2>
-        <button onclick="closeCart()" style="background:none; border:none; color:#aaa; cursor:pointer;"><i data-lucide="x" style="width:22px;height:22px"></i></button>
-      </div>
-      <div id="cart-items" style="margin-bottom:16px;"></div>
-      <div id="cart-empty" style="text-align:center; color:#aaa; padding:20px 0;">السلة فارغة</div>
-      <div id="cart-footer" class="hidden" style="border-top:1px solid rgba(212,168,83,0.2); padding-top:12px;">
-        <textarea id="order-notes" rows="2" placeholder="ملاحظات (اختياري)..." style="width:100%; background:#2a2a4a; border:1px solid rgba(212,168,83,0.3); border-radius:10px; padding:10px; color:#fff; font-size:13px; outline:none; margin-bottom:12px;"></textarea>
-        <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-weight:bold;">
-          <span>الإجمالي:</span>
-          <span id="cart-total" style="color:#d4a853; font-size:16px;"></span>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid var(--border-gold); padding-bottom:12px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <i data-lucide="shopping-bag" style="width:22px;height:22px;color:var(--accent-gold)"></i>
+          <h2 style="color:var(--accent-gold); font-size:18px; font-weight:800;">سلة الطلبات</h2>
         </div>
-        <button id="confirm-order-btn" style="width:100%; padding:12px; border-radius:10px; background:#d4a853; color:#1a1a2e; font-weight:bold; border:none; cursor:pointer; font-size:15px;">تأكيد الطلب</button>
+        <button onclick="closeCart()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><i data-lucide="x" style="width:22px;height:22px"></i></button>
+      </div>
+      
+      <div id="cart-items" style="margin-bottom:16px;"></div>
+      <div id="cart-empty" style="text-align:center; color:var(--text-muted); padding:30px 0;">السلة فارغة حالياً</div>
+      
+      <div id="cart-footer" class="hidden" style="border-top:1px solid var(--border-gold); padding-top:16px;">
+        <textarea id="order-notes" rows="2" placeholder="أضف ملاحظاتك الخاصة على الطلب (مثال: بدون بصل، زيادة صوص)..." style="width:100%; background:var(--bg-card); border:1px solid var(--border-gold); border-radius:var(--radius-lg); padding:12px; color:#fff; font-size:12.5px; outline:none; margin-bottom:16px; font-family:inherit; resize:none;"></textarea>
+        
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; font-weight:800;">
+          <span style="color:var(--text-muted); font-size:14px;">المبلغ الإجمالي:</span>
+          <span id="cart-total" style="color:var(--accent-gold); font-size:18px;"></span>
+        </div>
+        
+        <button id="confirm-order-btn" style="width:100%; padding:14px; border-radius:var(--radius-lg); background:var(--accent-gold); color:#0a0c16; font-weight:800; border:none; cursor:pointer; font-size:15px; font-family:inherit; box-shadow:0 4px 15px rgba(212, 168, 83, 0.3);">إرسال الطلب للكاشير</button>
       </div>
     </div>
   </div>
@@ -269,6 +443,13 @@
     let menuData = [];
 
     const sectionNames = { mains:'أطباق رئيسية', grills:'مشويات', appetizers:'مقبلات', drinks:'مشروبات' };
+    const sectionImages = {
+      mains: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80',
+      grills: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80',
+      appetizers: 'https://images.unsplash.com/photo-1541529086526-db283c563270?auto=format&fit=crop&w=600&q=80',
+      drinks: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80'
+    };
+
     let selectedTable = null;
     let cart = {};
     let orderCounter = parseInt(localStorage.getItem('mishoof_order_counter') || '0');
@@ -285,7 +466,6 @@
         return;
       }
 
-      // تحويل البيانات القادمة من Supabase إلى التنسيق المتوافق مع الكود الأصلي
       const availableItems = data.filter(i => i.available !== false);
       
       const categories = ['mains', 'grills', 'appetizers', 'drinks'];
@@ -301,7 +481,37 @@
         }))
       })).filter(section => section.items.length > 0);
 
+      renderCategoryHero();
       renderMenu(getActiveFilter(), document.getElementById('search-input').value);
+    }
+
+    function renderCategoryHero() {
+      const container = document.getElementById('categories-hero');
+      container.innerHTML = '';
+      
+      menuData.forEach(section => {
+        const card = document.createElement('div');
+        card.className = 'category-card';
+        card.onclick = () => selectCategoryFilter(section.cat);
+        
+        const imgUrl = sectionImages[section.cat] || sectionImages.mains;
+        card.innerHTML = `
+          <img src="${imgUrl}" alt="${sectionNames[section.cat]}">
+          <div class="category-card-overlay">
+            <div class="category-card-title">${sectionNames[section.cat] || section.cat}</div>
+            <div class="category-card-count">${section.items.length} أطباق</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectCategoryFilter(cat) {
+      document.querySelectorAll('.filter-pill').forEach(p => {
+        if(p.dataset.cat === cat) p.classList.add('active');
+        else p.classList.remove('active');
+      });
+      renderMenu(cat, document.getElementById('search-input').value);
     }
 
     function initSessionManager() {
@@ -363,7 +573,7 @@
       const sections = filter === 'all' ? menuData : menuData.filter(s => s.cat === filter);
       
       if (sections.length === 0) {
-        container.innerHTML = '<div style="text-align:center; color:#aaa; padding:30px 0;">لا توجد أطباق متوفرة حالياً</div>';
+        container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:40px 0; font-size:13px;">لا توجد أطباق متوفرة في هذا القسم حالياً</div>';
         return;
       }
 
@@ -389,7 +599,7 @@
               <div>
                 ${qty ? `<div class="qty-controls">
                   <button onclick="changeQty('${i.id}',1)" class="qty-btn">+</button>
-                  <span style="font-weight:bold; font-size:13px;">${qty}</span>
+                  <span style="font-weight:800; font-size:13px; color:#fff;">${qty}</span>
                   <button onclick="changeQty('${i.id}',-1)" class="qty-btn minus">−</button>
                 </div>` : `<button onclick="addItem('${i.id}')" class="add-btn">+</button>`}
               </div>
@@ -403,11 +613,25 @@
     function findItem(id){ for(const s of menuData) for(const i of s.items) if(i.id === id) return i; }
     function addItem(id){ cart[id] = { item: findItem(id), qty: 1 }; updateBadge(); renderMenu(getActiveFilter(), document.getElementById('search-input').value); }
     function changeQty(id, d){ if(!cart[id]) return; cart[id].qty += d; if(cart[id].qty <= 0) delete cart[id]; updateBadge(); renderMenu(getActiveFilter(), document.getElementById('search-input').value); }
+    
     function updateBadge(){ 
-      const t = Object.values(cart).reduce((s, c) => s + c.qty, 0); 
+      const totalQty = Object.values(cart).reduce((s, c) => s + c.qty, 0); 
+      const totalPrice = Object.values(cart).reduce((s, c) => s + (c.item.price * c.qty), 0);
+      
       const b = document.getElementById('tray-count'); 
-      if(t > 0){ b.textContent = t; b.classList.remove('hidden'); } else b.classList.add('hidden'); 
+      const floatBar = document.getElementById('floating-cart');
+
+      if(totalQty > 0){ 
+        b.textContent = totalQty; b.classList.remove('hidden'); 
+        floatBar.classList.remove('hidden');
+        document.getElementById('float-qty').textContent = totalQty;
+        document.getElementById('float-total').textContent = totalPrice.toLocaleString() + ' د.ع';
+      } else {
+        b.classList.add('hidden'); 
+        floatBar.classList.add('hidden');
+      }
     }
+
     function getActiveFilter(){ return document.querySelector('.filter-pill.active')?.dataset.cat || 'all'; }
 
     document.getElementById('filters').addEventListener('click', e => {
@@ -433,16 +657,16 @@
       itemsEl.innerHTML = entries.map(c => {
         const sub = c.item.price * c.qty; total += sub;
         return `<div class="glass-card" style="justify-content:space-between;">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <div style="font-size:20px;">🍽️</div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="font-size:22px;">🍽️</div>
             <div>
-              <div style="font-size:13px; font-weight:600;">${c.item.name}</div>
-              <div style="font-size:11px; color:#aaa;">${c.item.price.toLocaleString()} × ${c.qty}</div>
+              <div style="font-size:13.5px; font-weight:700;">${c.item.name}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${c.item.price.toLocaleString()} × ${c.qty}</div>
             </div>
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="color:#d4a853; font-weight:bold; font-size:13px;">${sub.toLocaleString()}</span>
-            <button onclick="changeQty('${c.item.id}',-1);renderCart();" style="background:none; border:none; color:#f87171; cursor:pointer;">✖</button>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span style="color:var(--accent-gold); font-weight:800; font-size:13.5px;">${sub.toLocaleString()}</span>
+            <button onclick="changeQty('${c.item.id}',-1);renderCart();" style="background:none; border:none; color:var(--danger); cursor:pointer;"><i data-lucide="trash-2" style="width:18px;height:18px"></i></button>
           </div>
         </div>`;
       }).join('');
@@ -457,7 +681,7 @@
       const entries = Object.values(cart);
       if(!entries.length) return;
       
-      btn.disabled = true; btn.textContent = 'جارٍ الإرسال...';
+      btn.disabled = true; btn.textContent = 'جارٍ إرسال الطلب...';
       orderCounter++; 
       localStorage.setItem('mishoof_order_counter', orderCounter);
       
@@ -505,10 +729,10 @@
           cart = {}; updateBadge(); closeCart(); renderMenu(getActiveFilter(), ''); 
           document.getElementById('order-notes').value = ''; 
           checkActiveOrder();
-        } else showToast('❌ فشل الإرسال، تحقق من صحة بيانات البوت','error');
+        } else showToast('❌ فشل الإرسال، تحقق من بيانات البوت','error');
       } catch(e) { showToast('❌ خطأ في الاتصال بالسيرفر','error'); }
       
-      btn.disabled = false; btn.textContent = 'تأكيد الطلب';
+      btn.disabled = false; btn.textContent = 'إرسال الطلب للكاشير';
     }
 
     function checkActiveOrder(){
@@ -564,7 +788,6 @@
       } else if(code.startsWith('ready')){
         statusText.textContent = '✅ اكتمل طلبك! جاري إنهاء الجلسة...';
         sendCompletionReport(activeOrderId, selectedTable);
-        // إنهاء الجلسة وإبراز شاشة إعادة مسح الباركود
         setTimeout(terminateSession, 3000);
       } else if(code.startsWith('cancel')){
         statusText.textContent = '❌ نعتذر، تم إلغاء الطلب من الكاشير';
