@@ -17,8 +17,8 @@
     }
     .hidden { display: none !important; }
     
-    /* Screen 1: Table Selection */
-    #table-screen {
+    /* Invalid Table Screen */
+    #error-screen {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -36,27 +36,16 @@
     }
     .main-title { color: #d4a853; font-size: 26px; font-weight: 800; margin-bottom: 4px; }
     .sub-title { color: rgba(245, 217, 152, 0.7); font-size: 13px; margin-bottom: 24px; }
-    .prompt-text { color: #f5d998; font-size: 16px; font-weight: 600; margin-bottom: 16px; }
-    
-    .table-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+    .error-card {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 16px;
+      padding: 20px;
       max-width: 320px;
-      width: 100%;
+      color: #f87171;
+      font-size: 14px;
+      line-height: 1.6;
     }
-    .table-btn {
-      background: rgba(42, 42, 74, 0.7);
-      border: 1px solid rgba(212, 168, 83, 0.3);
-      color: #d4a853;
-      font-weight: bold;
-      font-size: 18px;
-      border-radius: 12px;
-      padding: 12px 0;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .table-btn:active { background: #d4a853; color: #1a1a2e; }
 
     /* Header & Tracking Bar */
     header {
@@ -180,13 +169,14 @@
 </head>
 <body>
 
-  <!-- Table Selection Screen -->
-  <div id="table-screen">
+  <!-- Invalid Table Screen -->
+  <div id="error-screen" class="hidden">
     <img src="https://i.imgur.com/YihGUo1.jpeg" alt="MISHOOF Logo" class="logo-img-main">
     <h1 class="main-title">مِشْحوف | MISHOOF</h1>
     <p class="sub-title">نكهة البصرة .. على أصواتها</p>
-    <p class="prompt-text">اختر رقم طاولتك</p>
-    <div class="table-grid" id="table-grid"></div>
+    <div class="error-card">
+      ⚠️ لم يتم التعرف على رقم الطاولة.<br>يرجى مسح رمز الـ QR الموجود على طاولتك للوصول إلى القائمة.
+    </div>
   </div>
 
   <!-- Menu Screen -->
@@ -281,35 +271,23 @@
     let selectedTable = null;
     let cart = {};
     let orderCounter = parseInt(localStorage.getItem('mishoof_order_counter') || '0');
-    
-    // الاعتماد على sessionStorage لضمان المسح عند إغلاق التبويب
     let activeMessageId = sessionStorage.getItem('mishoof_active_msg_id') || null;
     let activeOrderId = sessionStorage.getItem('mishoof_active_order_id') || null;
     let pollingTimer = null;
 
-    // Table grid
-    const tableGrid = document.getElementById('table-grid');
-    for(let i = 1; i <= 20; i++){
-      const btn = document.createElement('button');
-      btn.className = 'table-btn';
-      btn.textContent = i;
-      btn.addEventListener('click', () => selectTable(i));
-      tableGrid.appendChild(btn);
-    }
+    // Automatic Table Reading Logic from URL (?table=1..20)
+    function initTableFromURL() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const tableParam = parseInt(urlParams.get('table'), 10);
 
-    function selectTable(n){
-      selectedTable = n;
-      document.getElementById('table-screen').classList.add('hidden');
-      document.getElementById('menu-screen').classList.remove('hidden');
-      document.getElementById('table-display').textContent = 'طاولة ' + n;
-      if(window.lucide) lucide.createIcons();
-      checkActiveOrder();
-    }
-
-    function resetTable(){
-      selectedTable = null;
-      document.getElementById('menu-screen').classList.add('hidden');
-      document.getElementById('table-screen').classList.remove('hidden');
+      if (tableParam && tableParam >= 1 && tableParam <= 20) {
+        selectedTable = tableParam;
+        document.getElementById('menu-screen').classList.remove('hidden');
+        document.getElementById('table-display').textContent = 'طاولة ' + selectedTable;
+        checkActiveOrder();
+      } else {
+        document.getElementById('error-screen').classList.remove('hidden');
+      }
     }
 
     function normalizeText(text) {
@@ -453,7 +431,6 @@
           showToast('✅ تم إرسال الطلب بنجاح!','success');
           activeMessageId = data.result.message_id;
           activeOrderId = orderCounter;
-          
           sessionStorage.setItem('mishoof_active_msg_id', activeMessageId);
           sessionStorage.setItem('mishoof_active_order_id', activeOrderId);
           
@@ -495,7 +472,6 @@
       } catch(e) { console.log('Polling status error'); }
     }
 
-    // إرسال إشعار التحديث للكاشير عند إكمال الطلب
     async function sendCompletionReport(orderId, tableNum) {
       const msg = `✅ *تحديث حالة الطلب*\nحالة طلب الطاولة ${tableNum} وكود الطلب #${orderId} مكتمل.`;
       try {
@@ -519,11 +495,8 @@
         statusText.textContent = '🔥 تم قبول طلبك! الوقت المقدر: 30 دقيقة';
       } else if(code.startsWith('ready')){
         statusText.textContent = '✅ طلبك مكتمل وجاهز للتقديم!';
-        
-        // إرسال رسالة التحديث للكاشير تلقائياً وتصفير واجهة الزبون
         sendCompletionReport(activeOrderId, selectedTable);
         setTimeout(clearActiveOrder, 3000);
-        
       } else if(code.startsWith('cancel')){
         statusText.textContent = '❌ نعتذر، تم إلغاء الطلب من الكاشير';
         setTimeout(clearActiveOrder, 3000);
@@ -536,9 +509,7 @@
       activeMessageId = null;
       activeOrderId = null;
       if(pollingTimer) clearInterval(pollingTimer);
-      
       document.getElementById('order-status-banner').classList.add('hidden');
-      resetTable(); // إرجاع الزبون لشاشة اختيار الطاولات وتصفير كل الجلسة
     }
 
     function showToast(msg, type){
@@ -549,6 +520,7 @@
       setTimeout(() => t.classList.add('hidden'), 3500);
     }
 
+    initTableFromURL();
     renderMenu();
     if(window.lucide) lucide.createIcons();
   </script>
