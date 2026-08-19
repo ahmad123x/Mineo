@@ -81,16 +81,16 @@
   </div>
 
   <script>
-    // تم وضع المفاتيح الخاصة بك وإصلاح تضارب الأسماء بـ sb
-    const SUPABASE_URL = 'https://zmO4wOYpRnbEHadz9NCZNA.supabase.co'; 
+    // رابط المشروع والمفتاح الخاص بك
+    const SUPABASE_URL = 'https://Jeaxlutuaipgzzvvktld.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_lhPZC8T_X752Vs5yeRYlxg_YTyOt1df';
 
-    // إنشاء كائن الاتصال باسم sb لتفادي تعارض الأسماء
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    // إنشاء كائن الاتصال بإنشائه تحت اسم sb لتفادي التعارض
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
     function login() {
       const p = document.getElementById('pass-input').value;
-      if (p === '1234') { // الرمز الافتراضي
+      if (p === '1234') { // رمز الدخول المؤقت
         document.getElementById('login-box').classList.add('hidden');
         document.getElementById('admin-panel').classList.remove('hidden');
         loadItems();
@@ -103,14 +103,20 @@
       const list = document.getElementById('items-list');
       list.innerHTML = 'جاري تحميل الأطباق...';
       
+      if (!sb) {
+        alert('فشل تحميل مكتبة Supabase. يرجى التأكد من الاتصال بالإنترنت.');
+        return;
+      }
+
       const { data, error } = await sb.from('items').select('*').order('created_at', { ascending: false });
       
       if (error) { 
         alert('خطأ في الاتصال بقاعدة البيانات: ' + error.message); 
+        console.error('Supabase Error:', error);
         return; 
       }
 
-      if (data.length === 0) {
+      if (!data || data.length === 0) {
         list.innerHTML = '<div style="text-align:center; color:#9ca3af;">لا توجد أطباق مضافة حالياً.</div>';
         return;
       }
@@ -129,11 +135,15 @@
     }
 
     async function toggleStatus(id, currentStatus) {
-      await sb.from('items').update({ available: !currentStatus }).eq('id', id);
-      loadItems();
+      if (!sb) return;
+      const { error } = await sb.from('items').update({ available: !currentStatus }).eq('id', id);
+      if (error) alert('حدث خطأ أثناء التحديث: ' + error.message);
+      else loadItems();
     }
 
     async function addItem() {
+      if (!sb) return;
+
       const id = document.getElementById('add-id').value.trim();
       const name = document.getElementById('add-name').value.trim();
       const en = document.getElementById('add-en').value.trim();
@@ -147,7 +157,16 @@
         return; 
       }
 
-      const { error } = await sb.from('items').insert([{ id, name, en, price, cat, image_url, desc_text, available: true }]);
+      const { error } = await sb.from('items').insert([{ 
+        id, 
+        name, 
+        en, 
+        price, 
+        cat, 
+        image_url, 
+        desc_text, 
+        available: true 
+      }]);
       
       if (error) {
         alert('حدث خطأ أثناء الإضافة: ' + error.message);
