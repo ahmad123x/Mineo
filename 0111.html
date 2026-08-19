@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مِشْحوف | MISHOOF</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: 'Noto Kufi Arabic', sans-serif; 
+      background: linear-gradient(rgb(15, 15, 35), rgb(26, 26, 46), rgb(22, 33, 62));
+      color: #fff;
+      min-height: 100vh;
+      width: 100%;
+    }
+    .hidden { display: none !important; }
+    
+    /* Screen 1: Table Selection */
+    #table-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      min-height: 100vh;
+      text-align: center;
+    }
+    .logo-img-main {
+      width: 90px; height: 90px; border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(212,168,83,0.5);
+      margin-bottom: 12px;
+      background: rgba(212,168,83,0.1);
+    }
+    .main-title { color: #d4a853; font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+    .sub-title { color: rgba(245, 217, 152, 0.7); font-size: 13px; margin-bottom: 24px; }
+    .prompt-text { color: #f5d998; font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+    
+    .table-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 320px;
+      width: 100%;
+    }
+    .table-btn {
+      background: rgba(42, 42, 74, 0.7);
+      border: 1px solid rgba(212, 168, 83, 0.3);
+      color: #d4a853;
+      font-weight: bold;
+      font-size: 18px;
+      border-radius: 12px;
+      padding: 12px 0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .table-btn:active { background: #d4a853; color: #1a1a2e; }
+
+    /* Header & Tracking Bar */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(30,30,60,0.8); backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(212,168,83,0.2);
+      padding: 10px 14px;
+    }
+    .header-content {
+      max-width: 500px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand-box { display: flex; align-items: center; gap: 10px; }
+    .logo-img-header {
+      width: 38px; height: 38px; border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid rgba(212,168,83,0.4);
+      background: rgba(212,168,83,0.1);
+    }
+    .brand-title { color: #d4a853; font-size: 14px; font-weight: bold; }
+    .brand-table { color: #f5d998; font-size: 11px; }
+
+    .tray-btn {
+      position: relative; background: none; border: none; cursor: pointer; padding: 4px;
+    }
+    .tray-badge {
+      position: absolute; top: -2px; left: -2px;
+      background: #ef4444; color: #fff; font-size: 10px; font-weight: bold;
+      width: 18px; height: 18px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Live Order Status Bar */
+    .status-banner {
+      max-width: 500px; margin: 10px auto 0 auto;
+      background: rgba(212, 168, 83, 0.15);
+      border: 1px solid rgba(212, 168, 83, 0.4);
+      border-radius: 12px; padding: 12px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      animation: pulse 2s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0% { border-color: rgba(212, 168, 83, 0.4); }
+      50% { border-color: rgba(212, 168, 83, 0.8); }
+      100% { border-color: rgba(212, 168, 83, 0.4); }
+    }
+    .status-title { font-size: 13px; color: #f5d998; font-weight: bold; }
+    .status-text { font-size: 15px; color: #d4a853; font-weight: 800; }
+
+    main { max-width: 500px; margin: 0 auto; padding: 12px 14px 100px 14px; }
+    
+    .search-box { position: relative; margin-top: 10px; }
+    .search-input {
+      width: 100%; background: rgba(42, 42, 74, 0.8);
+      border: 1px solid rgba(212, 168, 83, 0.2);
+      border-radius: 12px; padding: 10px 36px 10px 12px;
+      color: #fff; font-size: 14px; outline: none;
+    }
+    .search-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #888; }
+
+    .filters-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-top: 12px; }
+    .filter-pill {
+      white-space: nowrap; padding: 6px 14px; border-radius: 20px;
+      font-size: 12px; font-weight: 600; background: #2a2a4a;
+      color: rgba(212, 168, 83, 0.7); border: 1px solid rgba(212, 168, 83, 0.2);
+      cursor: pointer;
+    }
+    .filter-pill.active { background: #d4a853; color: #1a1a2e; border-color: #d4a853; }
+
+    .category-title {
+      color: #d4a853; font-weight: bold; font-size: 15px;
+      margin: 16px 0 8px 0; border-bottom: 1px solid rgba(212, 168, 83, 0.15);
+      padding-bottom: 4px;
+    }
+    
+    .glass-card {
+      background: rgba(35,35,70,0.55); backdrop-filter: blur(12px);
+      border: 1px solid rgba(212,168,83,0.12); border-radius: 12px;
+      padding: 12px; display: flex; align-items: center; gap: 12px;
+      margin-bottom: 10px;
+    }
+    .item-img {
+      width: 50px; height: 50px; border-radius: 10px;
+      background: rgba(212,168,83,0.1); display: flex;
+      align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-weight: 600; font-size: 14px; color: #fff; }
+    .item-en { color: rgba(212, 168, 83, 0.5); font-size: 11px; }
+    .item-desc { color: #aaa; font-size: 11px; margin-top: 2px; }
+    .item-price { color: #d4a853; font-weight: bold; font-size: 13px; margin-top: 4px; }
+
+    .add-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #d4a853; color: #1a1a2e; font-weight: bold;
+      font-size: 20px; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .qty-controls { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .qty-btn {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: #d4a853; color: #1a1a2e; font-weight: bold;
+      border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .qty-btn.minus { background: rgba(212, 168, 83, 0.2); color: #d4a853; }
+
+    /* Drawer & Toast */
+    .overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+    .drawer {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 101;
+      background: #1a1a2e; border-top: 2px solid rgba(212, 168, 83, 0.3);
+      border-radius: 16px 16px 0 0; max-height: 80vh; overflow-y: auto; padding: 16px;
+    }
+    .drawer-content { max-width: 500px; margin: 0 auto; }
+    .toast {
+      position: fixed; top: 16px; left: 16px; right: 16px; z-index: 200;
+      max-width: 500px; margin: 0 auto; border-radius: 12px; padding: 12px;
+      font-size: 14px; font-weight: 600; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Table Selection Screen -->
+  <div id="table-screen">
+    <img src="https://i.imgur.com/YihGUo1.jpeg" alt="MISHOOF Logo" class="logo-img-main">
+    <h1 class="main-title">مِشْحوف | MISHOOF</h1>
+    <p class="sub-title">نكهة البصرة .. على أصواتها</p>
+    <p class="prompt-text">اختر رقم طاولتك</p>
+    <div class="table-grid" id="table-grid"></div>
+  </div>
+
+  <!-- Menu Screen -->
+  <div id="menu-screen" class="hidden">
+    <header>
+      <div class="header-content">
+        <div class="brand-box">
+          <img src="https://i.imgur.com/YihGUo1.jpeg" alt="MISHOOF Logo" class="logo-img-header">
+          <div>
+            <div class="brand-title">مِشْحوف | MISHOOF</div>
+            <div id="table-display" class="brand-table"></div>
+          </div>
+        </div>
+        <button id="tray-btn" class="tray-btn" aria-label="السلة">
+          <i data-lucide="shopping-bag" style="width:22px;height:22px;color:#d4a853"></i>
+          <span id="tray-count" class="hidden tray-badge"></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Live Status Tracking Banner -->
+      <div id="order-status-banner" class="status-banner hidden">
+        <div id="status-title" class="status-title">حالة الطلب الحالي (#<span id="active-order-id"></span>)</div>
+        <div id="status-text" class="status-text">⏳ بانتظار تأكيد الكاشير...</div>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="search-input" type="text" placeholder="ابحث في القائمة..." class="search-input">
+      </div>
+
+      <div class="filters-bar" id="filters">
+        <button class="filter-pill active" data-cat="all">الكل</button>
+        <button class="filter-pill" data-cat="mains">رئيسية</button>
+        <button class="filter-pill" data-cat="grills">مشويات</button>
+        <button class="filter-pill" data-cat="appetizers">مقبلات</button>
+      </div>
+
+      <div id="menu-container"></div>
+    </main>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div id="cart-overlay" class="hidden overlay" onclick="closeCart()"></div>
+  <div id="cart-drawer" class="hidden drawer">
+    <div class="drawer-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2 style="color:#d4a853; font-size:18px;">سلة الطلبات</h2>
+        <button onclick="closeCart()" style="background:none; border:none; color:#aaa; cursor:pointer;"><i data-lucide="x" style="width:22px;height:22px"></i></button>
+      </div>
+      <div id="cart-items" style="margin-bottom:16px;"></div>
+      <div id="cart-empty" style="text-align:center; color:#aaa; padding:20px 0;">السلة فارغة</div>
+      <div id="cart-footer" class="hidden" style="border-top:1px solid rgba(212,168,83,0.2); padding-top:12px;">
+        <textarea id="order-notes" rows="2" placeholder="ملاحظات (اختياري)..." style="width:100%; background:#2a2a4a; border:1px solid rgba(212,168,83,0.3); border-radius:10px; padding:10px; color:#fff; font-size:13px; outline:none; margin-bottom:12px;"></textarea>
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-weight:bold;">
+          <span>الإجمالي:</span>
+          <span id="cart-total" style="color:#d4a853; font-size:16px;"></span>
+        </div>
+        <button id="confirm-order-btn" style="width:100%; padding:12px; border-radius:10px; background:#d4a853; color:#1a1a2e; font-weight:bold; border:none; cursor:pointer; font-size:15px;">تأكيد الطلب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden toast"></div>
+
+  <script>
+    const token = '1287682396:AAHqJJgNY0zAb2BR_ri9zd593ysNMN430lc';
+    const chatId = '447831012';
+
+    const menuData = [
+      { cat:'mains', items:[
+        { id:'m1', name:'مسكوف', en:'Masgouf', desc:'سمك مشوي على الفحم بالطريقة العراقية', price:25000 },
+        { id:'m2', name:'تشريب لحم', en:'Tashreeb', desc:'مرق لحم غني مع خبز عراقي', price:18000 },
+        { id:'m3', name:'دولمة', en:'Dolma', desc:'ورق عنب وخضار محشية بالأرز واللحم', price:15000 },
+        { id:'m4', name:'قوزي', en:'Quzi', desc:'لحم ضأن مع أرز وبهارات عراقية', price:22000 },
+        { id:'m5', name:'كبة موصلية', en:'Kubba', desc:'كبة مقلية محشية لحم وبصل', price:12000 },
+        { id:'m6', name:'برياني عراقي', en:'Biryani', desc:'أرز بالزعفران مع دجاج متبّل', price:16000 },
+        { id:'m7', name:'مرق بامية', en:'Bamia', desc:'بامية طازجة مع لحم بالمرق', price:14000 },
+        { id:'m8', name:'تبسي باذنجان', en:'Tepsi', desc:'باذنجان مع لحم وطماطم بالفرن', price:13000 },
+      ]},
+      { cat:'appetizers', items:[
+        { id:'a1', name:'فلافل مشحوف', en:'Falafel', desc:'فلافل مقرمشة مع طحينة', price:8000 },
+      ]},
+      { cat:'grills', items:[
+        { id:'g1', name:'صحن مشاوي عراقي', en:'Mixed Grill', desc:'تشكيلة كباب وتكة ومشاوي فاخرة', price:28000 },
+      ]},
+    ];
+
+    const sectionNames = { mains:'أطباق رئيسية', grills:'مشويات', appetizers:'مقبلات' };
+    let selectedTable = null;
+    let cart = {};
+    let orderCounter = parseInt(localStorage.getItem('mishoof_order_counter') || '0');
+    let activeMessageId = localStorage.getItem('mishoof_active_msg_id') || null;
+    let activeOrderId = localStorage.getItem('mishoof_active_order_id') || null;
+    let pollingTimer = null;
+
+    // Table grid
+    const tableGrid = document.getElementById('table-grid');
+    for(let i = 1; i <= 20; i++){
+      const btn = document.createElement('button');
+      btn.className = 'table-btn';
+      btn.textContent = i;
+      btn.addEventListener('click', () => selectTable(i));
+      tableGrid.appendChild(btn);
+    }
+
+    function selectTable(n){
+      selectedTable = n;
+      document.getElementById('table-screen').classList.add('hidden');
+      document.getElementById('menu-screen').classList.remove('hidden');
+      document.getElementById('table-display').textContent = 'طاولة ' + n;
+      if(window.lucide) lucide.createIcons();
+      checkActiveOrder();
+    }
+
+    function normalizeText(text) {
+      return text.replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
+    }
+
+    const container = document.getElementById('menu-container');
+    function renderMenu(filter = 'all', search = ''){
+      container.innerHTML = '';
+      const normSearch = normalizeText(search.trim());
+      const sections = filter === 'all' ? menuData : menuData.filter(s => s.cat === filter);
+      
+      sections.forEach(section => {
+        const items = section.items.filter(i => 
+          !normSearch || normalizeText(i.name).includes(normSearch) || i.en.toLowerCase().includes(normSearch)
+        );
+        if(!items.length) return;
+        
+        const sec = document.createElement('section');
+        sec.innerHTML = `<div class="category-title">${sectionNames[section.cat] || section.cat}</div>
+          ${items.map(i => {
+            const qty = cart[i.id]?.qty || 0;
+            return `<div class="glass-card">
+              <div class="item-img">🍽️</div>
+              <div class="item-info">
+                <div class="item-name">${i.name}</div>
+                <div class="item-en">${i.en}</div>
+                <div class="item-desc">${i.desc}</div>
+                <div class="item-price">${i.price.toLocaleString()} د.ع</div>
+              </div>
+              <div>
+                ${qty ? `<div class="qty-controls">
+                  <button onclick="changeQty('${i.id}',1)" class="qty-btn">+</button>
+                  <span style="font-weight:bold; font-size:13px;">${qty}</span>
+                  <button onclick="changeQty('${i.id}',-1)" class="qty-btn minus">−</button>
+                </div>` : `<button onclick="addItem('${i.id}')" class="add-btn">+</button>`}
+              </div>
+            </div>`;
+          }).join('')}`;
+        container.appendChild(sec);
+      });
+      if(window.lucide) lucide.createIcons();
+    }
+
+    function findItem(id){ for(const s of menuData) for(const i of s.items) if(i.id === id) return i; }
+    function addItem(id){ cart[id] = { item: findItem(id), qty: 1 }; updateBadge(); renderMenu(getActiveFilter(), document.getElementById('search-input').value); }
+    function changeQty(id, d){ if(!cart[id]) return; cart[id].qty += d; if(cart[id].qty <= 0) delete cart[id]; updateBadge(); renderMenu(getActiveFilter(), document.getElementById('search-input').value); }
+    function updateBadge(){ 
+      const t = Object.values(cart).reduce((s, c) => s + c.qty, 0); 
+      const b = document.getElementById('tray-count'); 
+      if(t > 0){ b.textContent = t; b.classList.remove('hidden'); } else b.classList.add('hidden'); 
+    }
+    function getActiveFilter(){ return document.querySelector('.filter-pill.active')?.dataset.cat || 'all'; }
+
+    document.getElementById('filters').addEventListener('click', e => {
+      const btn = e.target.closest('[data-cat]');
+      if(!btn) return;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderMenu(btn.dataset.cat, document.getElementById('search-input').value);
+    });
+
+    document.getElementById('search-input').addEventListener('input', e => renderMenu(getActiveFilter(), e.target.value));
+    document.getElementById('tray-btn').addEventListener('click', openCart);
+
+    function openCart(){ document.getElementById('cart-overlay').classList.remove('hidden'); document.getElementById('cart-drawer').classList.remove('hidden'); renderCart(); }
+    function closeCart(){ document.getElementById('cart-overlay').classList.add('hidden'); document.getElementById('cart-drawer').classList.add('hidden'); }
+
+    function renderCart(){
+      const itemsEl = document.getElementById('cart-items'), emptyEl = document.getElementById('cart-empty'), footerEl = document.getElementById('cart-footer');
+      const entries = Object.values(cart);
+      if(!entries.length){ itemsEl.innerHTML = ''; emptyEl.classList.remove('hidden'); footerEl.classList.add('hidden'); return; }
+      emptyEl.classList.add('hidden'); footerEl.classList.remove('hidden');
+      let total = 0;
+      itemsEl.innerHTML = entries.map(c => {
+        const sub = c.item.price * c.qty; total += sub;
+        return `<div class="glass-card" style="justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="font-size:20px;">🍽️</div>
+            <div>
+              <div style="font-size:13px; font-weight:600;">${c.item.name}</div>
+              <div style="font-size:11px; color:#aaa;">${c.item.price.toLocaleString()} × ${c.qty}</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="color:#d4a853; font-weight:bold; font-size:13px;">${sub.toLocaleString()}</span>
+            <button onclick="changeQty('${c.item.id}',-1);renderCart();" style="background:none; border:none; color:#f87171; cursor:pointer;">✖</button>
+          </div>
+        </div>`;
+      }).join('');
+      document.getElementById('cart-total').textContent = total.toLocaleString() + ' د.ع';
+      if(window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('confirm-order-btn').addEventListener('click', sendOrder);
+    
+    async function sendOrder(){
+      const btn = document.getElementById('confirm-order-btn');
+      const entries = Object.values(cart);
+      if(!entries.length) return;
+      
+      btn.disabled = true; btn.textContent = 'جارٍ الإرسال...';
+      orderCounter++; 
+      localStorage.setItem('mishoof_order_counter', orderCounter);
+      
+      const now = new Date();
+      const time = now.toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+      const date = now.toLocaleDateString('ar-IQ');
+      
+      let total = 0;
+      const lines = entries.map(c => { const s = c.item.price * c.qty; total += s; return `• ${c.item.name} × ${c.qty} = ${s.toLocaleString()} د.ع`; }).join('\n');
+      const notes = document.getElementById('order-notes').value.trim();
+      const msg = `🚀 *طلب جديد #${orderCounter}*\n━━━━━━━━━━━━\n🪑 طاولة: ${selectedTable}\n🕐 ${time} - ${date}\n━━━━━━━━━━━━\n${lines}\n━━━━━━━━━━━━\n💰 *الإجمالي:* ${total.toLocaleString()} د.ع${notes ? '\n📌 ' + notes : ''}\n\n📍 *حالة الطلب:* ⏳ قيد الانتظار`;
+
+      // Inline Keyboard Buttons for Cashier
+      const inlineKeyboard = {
+        inline_keyboard: [
+          [
+            { text: "⏱️ قبول (15 دقيقة)", callback_data: `acc_15_${orderCounter}` },
+            { text: "⏱️ قبول (30 دقيقة)", callback_data: `acc_30_${orderCounter}` }
+          ],
+          [
+            { text: "✅ جاهز للتسليم", callback_data: `ready_${orderCounter}` },
+            { text: "❌ اعتذار / إلغاء", callback_data: `cancel_${orderCounter}` }
+          ]
+        ]
+      };
+
+      try{
+        const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            chat_id: chatId, 
+            text: msg, 
+            parse_mode: 'Markdown',
+            reply_markup: inlineKeyboard 
+          })
+        });
+        const data = await res.json();
+        if(data.ok){ 
+          showToast('✅ تم إرسال الطلب بنجاح!','success');
+          activeMessageId = data.result.message_id;
+          activeOrderId = orderCounter;
+          localStorage.setItem('mishoof_active_msg_id', activeMessageId);
+          localStorage.setItem('mishoof_active_order_id', activeOrderId);
+          
+          cart = {}; updateBadge(); closeCart(); renderMenu(getActiveFilter(), ''); 
+          document.getElementById('order-notes').value = ''; 
+          checkActiveOrder();
+        } else showToast('❌ فشل الإرسال، تحقق من صحة بيانات البوت','error');
+      } catch(e) { showToast('❌ خطأ في الاتصال بالسيرفر','error'); }
+      
+      btn.disabled = false; btn.textContent = 'تأكيد الطلب';
+    }
+
+    // Checking Active Order Status via Telegram Updates (Polling)
+    function checkActiveOrder(){
+      if(!activeMessageId || !activeOrderId) {
+        document.getElementById('order-status-banner').classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('order-status-banner').classList.remove('hidden');
+      document.getElementById('active-order-id').textContent = activeOrderId;
+
+      if(pollingTimer) clearInterval(pollingTimer);
+      pollOrderStatus();
+      pollingTimer = setInterval(pollOrderStatus, 5000); // Check status every 5 seconds
+    }
+
+    async function pollOrderStatus(){
+      if(!activeMessageId) return;
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${token}/getUpdates?offset=-5`);
+        const data = await res.json();
+        if(data.ok && data.result.length > 0){
+          // Look for callback_query from cashier
+          const callbacks = data.result.filter(u => u.callback_query && u.callback_query.message.message_id == activeMessageId);
+          if(callbacks.length > 0){
+            const lastCallback = callbacks[callbacks.length - 1].callback_query.data;
+            updateStatusUI(lastCallback);
+          }
+        }
+      } catch(e) { console.log('Polling status error'); }
+    }
+
+    function updateStatusUI(code){
+      const statusText = document.getElementById('status-text');
+      if(code.startsWith('acc_15')){
+        statusText.textContent = '🔥 تم قبول طلبك! الوقت المقدر: 15 دقيقة';
+      } else if(code.startsWith('acc_30')){
+        statusText.textContent = '🔥 تم قبول طلبك! الوقت المقدر: 30 دقيقة';
+      } else if(code.startsWith('ready')){
+        statusText.textContent = '✅ طلبك جاهز للتقديم الآن!';
+        setTimeout(clearActiveOrder, 15000); // clear banner after 15s
+      } else if(code.startsWith('cancel')){
+        statusText.textContent = '❌ نعتذر، تم إلغاء الطلب من الكاشير';
+        setTimeout(clearActiveOrder, 10000);
+      }
+    }
+
+    function clearActiveOrder(){
+      localStorage.removeItem('mishoof_active_msg_id');
+      localStorage.removeItem('mishoof_active_order_id');
+      activeMessageId = null;
+      activeOrderId = null;
+      if(pollingTimer) clearInterval(pollingTimer);
+      document.getElementById('order-status-banner').classList.add('hidden');
+    }
+
+    function showToast(msg, type){
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = type === 'success' ? '#16a34a' : (type === 'error' ? '#dc2626' : '#ca8a04');
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
+    renderMenu();
+    if(window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
